@@ -1,56 +1,75 @@
-# Welcome to your Expo app 👋
+# Capsule (placeholder name)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+An iPhone app where UMD students save small moments all semester in a private capsule that stays locked until finals end. The full plan is in [PRD.md](PRD.md). Read it before you start.
 
-## Get started
+Team: Theeksha (data and privacy), Mihika (capture), Riya (friends and reminders), Lily (recap and design).
 
-1. Install dependencies
+## One-time setup
 
-   ```bash
-   npm install
-   ```
+You need:
 
-2. Start the app
+- **Node.js** (the LTS version) from [nodejs.org](https://nodejs.org)
+- **Git** from [git-scm.com](https://git-scm.com). On Windows this also installs Git Bash.
+- **VS Code** (or another editor)
+- **Expo Go** on your iPhone, from the App Store
+- Access to the GitHub repository. Ask Riya, who owns it, to add you.
+
+Then open a terminal (PowerShell on Windows, Terminal on Mac) and run:
+
+```bash
+git clone https://github.com/riyaagrawal30/TerpTimeCapsule.git
+cd TerpTimeCapsule
+npm install
+```
+
+## Run the app on your iPhone
+
+1. Connect your computer and iPhone to the **same Wi-Fi network**.
+2. In the project folder, run:
 
    ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+3. A QR code appears in the terminal. Open the iPhone **Camera** app, point it at the code and tap the banner. The app opens in Expo Go.
+4. When you save a file, the app reloads on your phone by itself. To reload by hand, press `r` in the terminal. To stop the server, press `Ctrl+C`.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+If the phone can't connect (common on campus or school Wi-Fi), stop the server and run `npx expo start --tunnel` instead.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Every time you start working
 
 ```bash
-npm run reset-project
+git checkout main
+git pull
+git checkout -b yourname/short-task-name
+npm install
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Run `npm install` again after a pull in case someone added a library.
 
-### Other setup steps
+When your task works, push your branch and open a pull request on GitHub. A different teammate tests it on their phone before it is merged. See "Working together" in PRD.md.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Where things go
 
-## Learn more
+| Folder | What goes there | Owner |
+| --- | --- | --- |
+| `src/app/` | Screens. Every file here is a screen (Expo Router). | See PRD.md |
+| `src/components/ui/` | Shared colors, fonts and buttons | Lily |
+| `src/features/capture/` | Photos, videos, voice notes, text, place tags, bad day button | Mihika |
+| `src/features/friends/`, `src/features/reminders/` | Friends, invites, weekly drop, check-in, countdown | Riya |
+| `src/features/recap/` | Filling capsule, recap, comparisons, share card | Lily |
+| `src/lib/api/`, `src/lib/types.ts` | Shared data functions. Screens get all data from here. | Theeksha |
+| `src/lib/config.ts` | App name and time zone | Theeksha |
+| `supabase/` | Database migrations and server code | Theeksha |
 
-To learn more about developing your project with Expo, look at the following resources:
+The full ownership table is in PRD.md under "Who owns which files". Edit only your own files. If you need a change somewhere else, ask the owner.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Using Claude Code
 
-## Join the community
+[CLAUDE.md](CLAUDE.md) tells Claude to read PRD.md and follow its "Rules for the AI". Start each session with your starter prompt from PRD.md ("Build guide for AI").
 
-Join our community of developers creating universal apps.
+## Important
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- **Never** commit secrets: no Supabase service-role key, no passwords. The app uses only the public Supabase key.
+- **Don't run** `npm run reset-project`. It moves the starter screens and would break the shared project.
+- Don't change the Expo SDK version without agreeing as a team.
