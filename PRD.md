@@ -338,12 +338,18 @@ App code lives in the `src/` folder. `supabase/` stays in the main project folde
 
 | Files | Owner |
 | --- | --- |
-| `supabase/`, `src/lib/api/`, `src/lib/types.ts`, `src/app/(auth)/`, `src/app/settings.tsx` | Theeksha |
+| `supabase/`, `src/lib/api/`, `src/lib/types.ts`, `src/lib/config.ts`, `src/app/_layout.tsx`, `src/app/(auth)/`, `src/app/settings.tsx` | Theeksha |
 | `src/app/(tabs)/add.tsx`, `src/app/predictions.tsx`, `src/features/capture/` | Mihika |
 | `src/app/(tabs)/friends.tsx`, `src/app/checkin.tsx`, `src/features/friends/`, `src/features/reminders/` | Riya |
-| `src/app/(tabs)/index.tsx`, `src/app/reveal/`, `src/components/ui/`, `src/features/recap/` | Lily |
+| `src/app/(tabs)/index.tsx`, `src/app/(tabs)/_layout.tsx`, `src/components/app-tabs.tsx`, `src/app/reveal/`, `src/components/ui/`, `src/features/recap/` | Lily |
 
 Riya builds the countdown and weekly drop card in `src/features/reminders/`. Lily places them on Home.
+
+**Notes from setup (Theeksha):**
+
+- `src/app/_layout.tsx` holds the login gate. It shows the sign-in screen until someone logs in, but only on phones with the login settings in `.env.local`. Without them, the app opens straight to the tabs with practice data.
+- The Expo template's Home and Explore screens are already in `src/app/(tabs)/` (unchanged). Lily builds Home in `src/app/(tabs)/index.tsx`, which already exists, so edit it instead of creating it. Explore is template filler; Lily can remove it when Home is ready.
+- The tab bar's tabs are listed in `src/components/app-tabs.tsx` (proposed owner: Lily). Mihika and Riya ask Lily to add triggers for `add` and `friends` when their screens exist, because a tab only shows once it is listed there.
 
 ### Data the app stores
 
