@@ -18,20 +18,38 @@ export function isUmdEmail(email: string): boolean {
   return /^[^@\s]+@(umd\.edu|terpmail\.umd\.edu)$/.test(email.trim().toLowerCase());
 }
 
-/** Turns a Supabase error into a message that is safe and clear to show people. */
-function friendlyError(error: { message?: string; status?: number; code?: string; name?: string }): Error {
+type AuthErrorLike = { message?: string; status?: number; code?: string; name?: string };
+
+/**
+ * Turns a Supabase error into a message that is safe and clear to show people.
+ * `during` says which action failed, so a "send code" error never talks about a wrong code.
+ */
+function friendlyError(error: AuthErrorLike, during: 'send' | 'verify' | 'signOut'): Error {
   const message = error.message ?? '';
-  if (/umd\.edu|email addresses can join|not allowed|signups not allowed/i.test(message)) {
-    return new Error('Only @umd.edu and @terpmail.umd.edu email addresses can join.');
+  if (__DEV__) {
+    // Only while developing: shows the real error in the terminal running Expo.
+    console.warn(`[login:${during}]`, error.status, error.code, message);
   }
-  if (error.status === 429 || /rate limit|security purposes|seconds/i.test(message)) {
+  if (error.name === 'AuthRetryableFetchError' || /network request failed|failed to fetch/i.test(message)) {
+    return new Error("Can't reach the server. Check your connection and try again.");
+  }
+  if (error.status === 429 || error.code === 'over_email_send_rate_limit' || /rate limit|security purposes/i.test(message)) {
     return new Error('Too many tries. Wait a minute, then ask for a new code.');
   }
-  if (error.code === 'otp_expired' || /expired|invalid|token/i.test(message)) {
-    return new Error('That code is wrong or has expired. Check it, or ask for a new one.');
+  if (during === 'send') {
+    // Our server rule refused the address (Auth hook message, or the database's own check).
+    if (/umd\.edu|email addresses can join|database error saving new user/i.test(message) || error.status === 403) {
+      return new Error('Only @umd.edu and @terpmail.umd.edu email addresses can join.');
+    }
+    if (error.code === 'email_address_invalid' || /invalid.*email|email.*invalid/i.test(message)) {
+      return new Error('That email address doesn’t look right. Check it and try again.');
+    }
+    return new Error('We couldn’t send a code. Please try again.');
   }
-  if (error.name === 'AuthRetryableFetchError' || /network|fetch/i.test(message)) {
-    return new Error("Can't reach the server. Check your connection and try again.");
+  if (during === 'verify') {
+    if (error.code === 'otp_expired' || /expired|invalid|token/i.test(message)) {
+      return new Error('That code is wrong or has expired. Check it, or ask for a new one.');
+    }
   }
   return new Error('Something went wrong. Please try again.');
 }
@@ -47,7 +65,7 @@ export async function sendLoginCode(email: string): Promise<void> {
     email: cleaned,
     options: { shouldCreateUser: true },
   });
-  if (error) throw friendlyError(error);
+  if (error) throw friendlyError(error, 'send');
 }
 
 /** Checks the code from the email. On success the person is signed in. */
@@ -59,13 +77,13 @@ export async function verifyLoginCode(email: string, code: string): Promise<void
     token,
     type: 'email',
   });
-  if (error) throw friendlyError(error);
+  if (error) throw friendlyError(error, 'verify');
 }
 
 /** Signs out on this phone. */
 export async function signOut(): Promise<void> {
   const { error } = await getSupabase().auth.signOut();
-  if (error) throw friendlyError(error);
+  if (error) throw friendlyError(error, 'signOut');
 }
 
 /**
