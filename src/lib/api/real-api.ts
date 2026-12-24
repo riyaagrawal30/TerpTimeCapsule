@@ -5,6 +5,7 @@
 import { File } from 'expo-file-system';
 
 import type {
+  BlockedPerson,
   CheckinNumbers,
   ComparisonRow,
   CurrentCapsule,
@@ -125,20 +126,39 @@ export async function addEntry(entry: NewEntry): Promise<string> {
       p_is_bad_day: entry.isBadDay ?? false,
     });
   } catch (e) {
-    // The entry wasn't saved, so remove the file we just uploaded.
-    if (mediaPath) await supabase.storage.from(MEDIA_BUCKET).remove([mediaPath]);
+    // The entry wasn't saved. The uploaded file stays in your private folder, but nobody can
+    // ever open it (it has no entry), and deleting your account removes it.
     throw e;
   }
 }
 
+/**
+ * Calls one of our server functions (supabase/functions). Their error messages are written for
+ * people, so we show them as they are.
+ */
+async function invoke(name: string, body: Record<string, unknown> = {}): Promise<void> {
+  const { error } = await getSupabase().functions.invoke(name, { body });
+  if (!error) return;
+  let message = '';
+  try {
+    const context = (error as { context?: Response }).context;
+    message = context ? ((await context.json()) as { error?: string }).error ?? '' : '';
+  } catch {
+    // The response wasn't JSON; fall through to a general message.
+  }
+  if (__DEV__) console.warn(`[api] ${name}`, error.message, message);
+  if (message) throw new Error(message);
+  if (/fetch|network/i.test(error.message)) {
+    throw new Error("Can't reach the server. Check your connection and try again.");
+  }
+  throw new Error('Something went wrong. Please try again.');
+}
+
 /** Deletes one of your entries and its file, without ever showing the entry. */
 export async function deleteEntry(id: string): Promise<void> {
-  const mediaPath = await call<string | null>('delete_entry', { p_id: id });
-  if (mediaPath) {
-    // Even if this fails, nobody can open the file: its entry no longer exists.
-    const { error } = await getSupabase().storage.from(MEDIA_BUCKET).remove([mediaPath]);
-    if (error && __DEV__) console.warn('[api] remove file', error.message);
-  }
+  // The server checks it's yours, deletes it, and removes the file with admin rights
+  // (a locked file can't be deleted from the app directly).
+  await invoke('delete-entry', { id });
 }
 
 export async function getPlaces(): Promise<Place[]> {
@@ -250,4 +270,21 @@ export async function reportUser(input: ReportInput): Promise<void> {
 
 export async function blockUser(userId: UserId): Promise<void> {
   await call('block_user', { p_user: userId });
+}
+
+// ---------- Settings ----------
+
+export function getBlockedPeople(): Promise<BlockedPerson[]> {
+  return call<BlockedPerson[]>('get_blocked_people');
+}
+
+export async function unblockUser(userId: UserId): Promise<void> {
+  await call('unblock_user', { p_user: userId });
+}
+
+/** Deletes your account, everything in it and all your media, then signs out on this phone. */
+export async function deleteAccount(): Promise<void> {
+  await invoke('delete-account');
+  // The account no longer exists, so just forget the login on this phone.
+  await getSupabase().auth.signOut({ scope: 'local' });
 }

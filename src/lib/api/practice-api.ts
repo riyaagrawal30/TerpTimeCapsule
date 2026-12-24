@@ -3,6 +3,7 @@
 // outputs as the real versions in real-api.ts.
 
 import type {
+  BlockedPerson,
   CheckinNumbers,
   CheckinStat,
   CheckinTotals,
@@ -420,4 +421,32 @@ export async function blockUser(userId: UserId): Promise<void> {
       practice.friendships.splice(i, 1);
     }
   }
+}
+
+// ---------- Settings (Theeksha) ----------
+
+/** People you blocked. */
+export async function getBlockedPeople(): Promise<BlockedPerson[]> {
+  await practice.wait();
+  return practice.blocks
+    .filter(([blocker]) => blocker === practice.me.userId)
+    .map(([, blocked]) => ({
+      userId: blocked,
+      displayName: personById(blocked)?.displayName ?? 'Deleted account',
+      blockedAt: new Date().toISOString(),
+    }));
+}
+
+/** Unblocks someone. It does not bring back a friendship. */
+export async function unblockUser(userId: UserId): Promise<void> {
+  await practice.wait();
+  const index = practice.blocks.findIndex(([blocker, blocked]) => blocker === practice.me.userId && blocked === userId);
+  if (index === -1) throw new Error('That person is not blocked.');
+  practice.blocks.splice(index, 1);
+}
+
+/** Practice data has no account to delete. */
+export async function deleteAccount(): Promise<void> {
+  await practice.wait();
+  throw new Error('Deleting an account works once you log in with the real app.');
 }

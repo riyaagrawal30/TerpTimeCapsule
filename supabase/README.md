@@ -26,6 +26,17 @@ npx supabase@latest db push --remote                     # applies it
 
 `--remote` matters: without it the command targets a database on your own computer.
 
+## Server functions (Edge Functions)
+
+- `functions/delete-entry`: deletes one of the caller's entries and its file.
+- `functions/delete-account`: deletes the caller's files, then their account (the database removes everything else).
+
+They need admin rights because locked files can't be read or deleted from the app. Deploy after changing them:
+
+```powershell
+npx supabase@latest functions deploy --use-api
+```
+
 ## Privacy tests
 
 ```powershell

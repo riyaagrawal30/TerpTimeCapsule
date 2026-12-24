@@ -13,6 +13,7 @@
 // Wrap calls in try/catch and show your error state.
 
 import type {
+  BlockedPerson,
   CheckinNumbers,
   ComparisonRow,
   CurrentCapsule,
@@ -119,3 +120,14 @@ export const reportUser = (input: ReportInput): Promise<void> => api.reportUser(
 
 /** Blocks someone. Cuts off access in both directions right away and ends any friendship. */
 export const blockUser = (userId: UserId): Promise<void> => api.blockUser(userId);
+
+// ---------- Settings (Theeksha) ----------
+
+/** People you blocked, newest first. */
+export const getBlockedPeople = (): Promise<BlockedPerson[]> => api.getBlockedPeople();
+
+/** Unblocks someone. It does not bring back a friendship; they would send a new request. */
+export const unblockUser = (userId: UserId): Promise<void> => api.unblockUser(userId);
+
+/** Permanently deletes your account, everything in it and all your media, then signs you out. */
+export const deleteAccount = (): Promise<void> => api.deleteAccount();
