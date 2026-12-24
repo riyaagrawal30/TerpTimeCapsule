@@ -22,6 +22,8 @@ export type CurrentCapsule = {
   weekNumber: number;
   /** True once revealAt has passed. Recaps, comparisons and the share card appear only then. */
   isRevealed: boolean;
+  /** True for the team's test accounts, which can switch between a locked and a revealed capsule. */
+  isTestAccount: boolean;
 };
 
 // ---------- Entries ----------

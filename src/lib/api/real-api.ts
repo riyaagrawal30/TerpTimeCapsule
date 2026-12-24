@@ -288,3 +288,8 @@ export async function deleteAccount(): Promise<void> {
   // The account no longer exists, so just forget the login on this phone.
   await getSupabase().auth.signOut({ scope: 'local' });
 }
+
+/** Test accounts only: show the locked or the already-revealed test capsule. */
+export async function setTestCapsule(view: 'locked' | 'revealed'): Promise<void> {
+  await call('set_test_capsule', { p_view: view });
+}

@@ -107,6 +107,7 @@ export async function getCurrentCapsule(): Promise<CurrentCapsule> {
     revealAt: s.revealAt,
     weekNumber: practice.weekNumberFor(s.startsOn),
     isRevealed: isRevealed(),
+    isTestAccount: false,
   };
 }
 
@@ -449,4 +450,10 @@ export async function unblockUser(userId: UserId): Promise<void> {
 export async function deleteAccount(): Promise<void> {
   await practice.wait();
   throw new Error('Deleting an account works once you log in with the real app.');
+}
+
+/** Practice data has no test accounts. */
+export async function setTestCapsule(_view: 'locked' | 'revealed'): Promise<void> {
+  await practice.wait();
+  throw new Error('Only test accounts can switch capsules. Log in with a test account first.');
 }

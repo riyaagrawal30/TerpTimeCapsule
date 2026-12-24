@@ -1,4 +1,5 @@
 // Sign-in screen: enter a UMD email, then the 6-digit code from the email. Owner: Theeksha.
+// Test accounts (Apple's reviewers and the team) can sign in with a password instead.
 // Uses the template's shared text, colors and spacing until Lily's components/ui exists.
 
 import { useEffect, useState } from 'react';
@@ -16,7 +17,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { sendLoginCode, signOut, useSession, verifyLoginCode } from '@/lib/api';
+import { sendLoginCode, signInWithPassword, signOut, useSession, verifyLoginCode } from '@/lib/api';
 import { APP_NAME } from '@/lib/config';
 
 const RESEND_SECONDS = 60; // Supabase allows a new code once a minute.
@@ -25,9 +26,10 @@ export default function SignInScreen() {
   const session = useSession();
   const theme = useTheme();
 
-  const [step, setStep] = useState<'email' | 'code'>('email');
+  const [step, setStep] = useState<'email' | 'code' | 'password'>('email');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
+  const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resendIn, setResendIn] = useState(0);
@@ -59,6 +61,13 @@ export default function SignInScreen() {
     });
 
   const onVerify = () => run(() => verifyLoginCode(email, code));
+  const onPasswordSignIn = () => run(() => signInWithPassword(email, password));
+
+  const goTo = (next: 'email' | 'password') => {
+    setStep(next);
+    setPassword('');
+    setError(null);
+  };
 
   const inputStyle = [styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }];
 
@@ -133,6 +142,55 @@ export default function SignInScreen() {
                 disabled={!email.trim()}
                 onPress={onSendCode}
               />
+              <SmallLink label="Test account? Sign in with a password" busy={busy} onPress={() => goTo('password')} />
+            </>
+          ) : step === 'password' ? (
+            <>
+              <ThemedText themeColor="textSecondary">
+                For test accounts only. Students sign in with a code.
+              </ThemedText>
+              <TextInput
+                style={inputStyle}
+                value={email}
+                onChangeText={(text) => {
+                  setEmail(text);
+                  setError(null);
+                }}
+                placeholder="Test account email"
+                placeholderTextColor={theme.textSecondary}
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="email"
+                keyboardType="email-address"
+                textContentType="username"
+                editable={!busy}
+                accessibilityLabel="Test account email"
+              />
+              <TextInput
+                style={inputStyle}
+                value={password}
+                onChangeText={(text) => {
+                  setPassword(text);
+                  setError(null);
+                }}
+                placeholder="Password"
+                placeholderTextColor={theme.textSecondary}
+                secureTextEntry
+                autoCapitalize="none"
+                autoCorrect={false}
+                textContentType="password"
+                returnKeyType="go"
+                onSubmitEditing={() => email.trim() && password && !busy && onPasswordSignIn()}
+                editable={!busy}
+                accessibilityLabel="Password"
+              />
+              <ActionButton
+                label="Sign in"
+                busy={busy}
+                disabled={!email.trim() || !password}
+                onPress={onPasswordSignIn}
+              />
+              <SmallLink label="Sign in with a code instead" busy={busy} onPress={() => goTo('email')} />
             </>
           ) : (
             <>
@@ -218,6 +276,16 @@ function ActionButton({
       ) : (
         <ThemedText style={{ color: theme.background }}>{label}</ThemedText>
       )}
+    </Pressable>
+  );
+}
+
+function SmallLink({ label, busy, onPress }: { label: string; busy: boolean; onPress: () => void }) {
+  return (
+    <Pressable disabled={busy} onPress={onPress} accessibilityRole="button">
+      <ThemedText type="small" themeColor="textSecondary">
+        {label}
+      </ThemedText>
     </Pressable>
   );
 }

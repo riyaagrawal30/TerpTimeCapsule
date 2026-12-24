@@ -50,3 +50,10 @@ Runs every migration on a throwaway database in memory (nothing touches the real
 - Only `@umd.edu` and `@terpmail.umd.edu` addresses can create an account. The database enforces this itself, and the "Before User Created" Auth hook (`public.hook_before_user_created`) shows the friendly message.
 - **Test accounts:** to let a non-UMD address join (for example Apple's reviewers), add it to the `approved_test_emails` table first, in lowercase, with a note saying who it is for. Those accounts are marked `is_test`.
 - Every new account gets a row in `profiles` with a 6-character friend code.
+
+## Test accounts (step 8)
+
+- The four test emails (`apple-review@`, `test.big@`, `test.small@`, `test.empty@example.com`) are in `approved_test_emails`. To create one: Supabase dashboard → Authentication → Users → **Add user** → **Create new user**, type the email and a strong password, keep **Auto Confirm User** on. Passwords are shared privately, never in the repo.
+- When a test account is created, `private.seed_test_account` fills it with fake data (sized by its email) in two test semesters, "Test: locked capsule" and "Test: revealed capsule", and makes it friends with the other test accounts.
+- "Skip to reveal" (`set_test_capsule`) only switches which test semester a test account sees. The lock itself is never skipped: the revealed semester's reveal date has really passed. Real accounts can't call it and never see test semesters.
+- To reset a test account: delete the user in the dashboard (its data goes with it), then create it again.

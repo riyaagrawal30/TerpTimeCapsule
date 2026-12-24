@@ -33,7 +33,18 @@ EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 
 These are public values, safe to have in the app. `.env.local` is never committed. Never put a key starting with `sb_secret_` (or any `service_role` key) in this file or anywhere in the project. Restart `npx expo start` after creating or changing the file.
 
-Without this file the app opens straight to the tabs and uses practice data. With it, the app asks you to sign in first. **Wait until Theeksha says login works before creating this file**, or you'll be stuck on the sign-in screen. To go back to practice mode, delete the file and restart.
+Without this file the app opens straight to the tabs and uses practice data. With it, the app asks you to sign in first. To go back to practice mode, delete the file and restart.
+
+**Until email codes work**, sign in with a **test account**: on the sign-in screen tap "Test account? Sign in with a password". Theeksha sends you the passwords privately (never put them in the project or on GitHub).
+
+| Test account | What's in it |
+| --- | --- |
+| `test.big@example.com` | 100 entries |
+| `test.small@example.com` | 3 entries |
+| `test.empty@example.com` | nothing |
+| `apple-review@example.com` | 25 entries (Apple's reviewers use this one) |
+
+Each one has a locked capsule (6 entries in it) and an already-revealed capsule, and they're all friends with each other. In Settings, "Skip to reveal" switches between the two. Test accounts share one database, so anything you add is seen by teammates using the same account.
 
 ## Run the app on your iPhone
 

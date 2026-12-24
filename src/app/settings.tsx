@@ -17,9 +17,17 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { deleteAccount, getBlockedPeople, signOut, unblockUser, useSession } from '@/lib/api';
+import {
+  deleteAccount,
+  getBlockedPeople,
+  getCurrentCapsule,
+  setTestCapsule,
+  signOut,
+  unblockUser,
+  useSession,
+} from '@/lib/api';
 import { PRIVACY_POLICY, PRIVACY_POLICY_UPDATED } from '@/lib/privacy-policy';
-import type { BlockedPerson } from '@/lib/types';
+import type { BlockedPerson, CurrentCapsule } from '@/lib/types';
 
 type Load<T> = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; data: T };
 
@@ -30,6 +38,7 @@ export default function SettingsScreen() {
   const [busy, setBusy] = useState<string | null>(null); // which action is running
   const [error, setError] = useState<string | null>(null);
   const [showPolicy, setShowPolicy] = useState(false);
+  const [capsule, setCapsule] = useState<CurrentCapsule | null>(null); // for the test-account switch
 
   const loggedIn = session.status === 'signedIn';
 
@@ -47,6 +56,30 @@ export default function SettingsScreen() {
       active = false;
     };
   }, [canLoad]);
+
+  // Only to know whether this is a test account. If it fails, the test section just stays hidden.
+  useEffect(() => {
+    if (!loggedIn) return;
+    let active = true;
+    getCurrentCapsule().then(
+      (data) => active && setCapsule(data),
+      () => {},
+    );
+    return () => {
+      active = false;
+    };
+  }, [loggedIn]);
+
+  function switchTestCapsule(view: 'locked' | 'revealed') {
+    run('test-capsule', async () => {
+      await setTestCapsule(view);
+      setCapsule(await getCurrentCapsule());
+      Alert.alert(
+        view === 'revealed' ? 'Showing the revealed capsule' : 'Showing the locked capsule',
+        'Other screens show it the next time they load. If one still shows the old capsule, close the app and open it again.',
+      );
+    });
+  }
 
   // Reload (for "Try again" and after unblocking).
   const loadBlocked = useCallback(async () => {
@@ -148,6 +181,22 @@ export default function SettingsScreen() {
                 </View>
               ))}
           </Section>
+
+          {/* Test accounts only: "skip to reveal" (PRD). Real accounts never see this. */}
+          {capsule?.isTestAccount && (
+            <Section title="Test account">
+              <ThemedText themeColor="textSecondary">
+                Now showing: {capsule.isRevealed ? 'the revealed capsule' : 'the locked capsule'} (
+                {capsule.semesterName}).
+              </ThemedText>
+              <Row
+                label={capsule.isRevealed ? 'Show the locked capsule' : 'Skip to reveal'}
+                busy={busy === 'test-capsule'}
+                disabled={busy !== null}
+                onPress={() => switchTestCapsule(capsule.isRevealed ? 'locked' : 'revealed')}
+              />
+            </Section>
+          )}
 
           {/* Privacy */}
           <Section title="Privacy">
