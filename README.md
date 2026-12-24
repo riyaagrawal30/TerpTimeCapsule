@@ -22,6 +22,19 @@ cd TerpTimeCapsule
 npm install
 ```
 
+### Login settings (.env.local)
+
+To use real login, create a file named `.env.local` in the main project folder with the two values Theeksha sends you:
+
+```
+EXPO_PUBLIC_SUPABASE_URL=https://....supabase.co
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+
+These are public values, safe to have in the app. `.env.local` is never committed. Never put a key starting with `sb_secret_` (or any `service_role` key) in this file or anywhere in the project. Restart `npx expo start` after creating or changing the file.
+
+Without this file the app still runs; it uses practice data, and only login won't work.
+
 ## Run the app on your iPhone
 
 1. Connect your computer and iPhone to the **same Wi-Fi network**.

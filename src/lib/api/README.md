@@ -13,6 +13,10 @@ import type { CurrentCapsule } from '@/lib/types';
 - Every function can throw an `Error`. Its `message` is written so you can show it to the user. Use `try/catch` and show your **error** state.
 - The full list of functions is in `index.ts`, with a comment on each one. The data shapes are in `src/lib/types.ts`.
 
+## Login (real)
+
+`sendLoginCode(email)`, `verifyLoginCode(email, code)`, `signOut()` and the `useSession()` hook talk to the real Supabase project. They need `.env.local` (see the main README). Without it, `useSession()` reports signed out, and the other functions throw an error that says login isn't set up.
+
 ## Practice data (for now)
 
 Right now every function returns **practice data** from `practice-data.ts`. It acts like the real thing: there's a short delay, it throws errors for bad input, and the lock is on (`getRecap` returns `{ status: 'locked' }`). Changes last until the app reloads.

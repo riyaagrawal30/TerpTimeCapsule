@@ -31,6 +31,10 @@ import * as practice from './practice-data';
 
 export { fillLevelFromCount } from './practice-data';
 
+// Login (real, not practice): sendLoginCode, verifyLoginCode, signOut, useSession, isUmdEmail.
+export { isUmdEmail, sendLoginCode, signOut, useSession, verifyLoginCode } from './auth';
+export type { SessionState } from './auth';
+
 const CHECKIN_STATS: CheckinStat[] = [
   'classes_skipped',
   'nights_out',

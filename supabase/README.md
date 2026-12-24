@@ -25,3 +25,9 @@ npx supabase@latest db push --remote                     # applies it
 ```
 
 `--remote` matters: without it the command targets a database on your own computer.
+
+## Login rules (step 4)
+
+- Only `@umd.edu` and `@terpmail.umd.edu` addresses can create an account. The database enforces this itself, and the "Before User Created" Auth hook (`public.hook_before_user_created`) shows the friendly message.
+- **Test accounts:** to let a non-UMD address join (for example Apple's reviewers), add it to the `approved_test_emails` table first, in lowercase, with a note saying who it is for. Those accounts are marked `is_test`.
+- Every new account gets a row in `profiles` with a 6-character friend code.
