@@ -17,11 +17,16 @@ import type { CurrentCapsule } from '@/lib/types';
 
 `sendLoginCode(email)`, `verifyLoginCode(email, code)`, `signOut()` and the `useSession()` hook talk to the real Supabase project. They need `.env.local` (see the main README). Without it, `useSession()` reports `notSetUp`, the app skips the sign-in screen and runs on practice data, and the other login functions throw an error that says login isn't set up.
 
-## Practice data (for now)
+## Real data and practice data
 
-Right now every function returns **practice data** from `practice-data.ts`. It acts like the real thing: there's a short delay, it throws errors for bad input, and the lock is on (`getRecap` returns `{ status: 'locked' }`). Changes last until the app reloads.
+Every shared function has two versions with the same name, inputs and outputs. `index.ts` picks one:
 
-When the real database is ready, each function switches over without changing its name, inputs or outputs, so your screens keep working.
+- **Real** (`real-api.ts`) on phones with `.env.local`: the Supabase database, with every privacy rule enforced on the server.
+- **Practice** (`practice-api.ts` and `practice-data.ts`) on every other phone: fake data that acts like the real thing (short delay, errors for bad input, the lock on). Changes last until the app reloads.
+
+Your screens don't need to know which one is running. Build against practice data now; real data appears once you add `.env.local` and log in.
+
+Media links in recaps (`mediaUrl`) expire after a few minutes. Call `getRecap` again instead of saving links.
 
 ### Seeing the revealed side (recap, comparisons, share card)
 

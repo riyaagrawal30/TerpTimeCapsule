@@ -26,6 +26,14 @@ npx supabase@latest db push --remote                     # applies it
 
 `--remote` matters: without it the command targets a database on your own computer.
 
+## Privacy tests
+
+```powershell
+npm run test:privacy
+```
+
+Runs every migration on a throwaway database in memory (nothing touches the real project) and checks, with three pretend people, that nobody can read locked entries, files, predictions or check-ins, that friends only see what was shared after the reveal, and that blocking cuts access both ways. Run it after every database change; all checks must pass.
+
 ## Login rules (step 4)
 
 - Only `@umd.edu` and `@terpmail.umd.edu` addresses can create an account. The database enforces this itself, and the "Before User Created" Auth hook (`public.hook_before_user_created`) shows the friendly message.
