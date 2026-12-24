@@ -349,6 +349,7 @@ Riya builds the countdown and weekly drop card in `src/features/reminders/`. Lil
 
 - `src/app/_layout.tsx` holds the login gate. It shows the sign-in screen until someone logs in, but only on phones with the login settings in `.env.local`. Without them, the app opens straight to the tabs with practice data.
 - The Expo template's Home and Explore screens are already in `src/app/(tabs)/` (unchanged). Lily builds Home in `src/app/(tabs)/index.tsx`, which already exists, so edit it instead of creating it. Explore is template filler; Lily can remove it when Home is ready.
+- Settings is at `src/app/settings.tsx` (route `/settings`). For now the template Explore tab has a temporary "Settings" link. Lily: add a settings button on Home (for example `<Link href="/settings">`), then the Explore tab can go.
 - The tab bar's tabs are listed in `src/components/app-tabs.tsx` (proposed owner: Lily). Mihika and Riya ask Lily to add triggers for `add` and `friends` when their screens exist, because a tab only shows once it is listed there.
 
 ### Data the app stores

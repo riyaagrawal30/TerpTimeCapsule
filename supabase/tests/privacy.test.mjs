@@ -230,5 +230,31 @@ await refused('Comparison is cut off too', alex, 'select public.compare_with($1)
 await works('Reports can be filed', alex, `select public.report_user($1, 'harassment', 'test')`, [casey]);
 await refused('Nobody can read reports', alex, 'select * from public.reports');
 
+console.log('\n--- Blocked people (settings) ---');
+await works('Alex sees Casey in Alex\'s blocked list', alex, 'select public.get_blocked_people() r', [],
+  (r) => (r[0].r.length === 1 && r[0].r[0].userId === casey ? null : JSON.stringify(r[0].r)));
+await works('Casey\'s list does not show that Alex blocked them', casey, 'select public.get_blocked_people() r', [],
+  (r) => (r[0].r.length === 0 ? null : 'Casey can see who blocked them'));
+await refused('Casey cannot unblock themselves', casey, 'select public.unblock_user($1)', [casey]);
+await works('Alex unblocks Casey', alex, 'select public.unblock_user($1)', [casey]);
+await works('Unblocking does not make them friends again', alex, 'select public.get_friends() r', [],
+  (r) => (r[0].r.friends.some((f) => f.userId === casey) ? 'friendship came back' : null));
+await works('Casey can send a new request after the unblock', casey, 'select public.send_friend_request($1)', [alexCode]);
+await refused('Nobody signed out can see blocked lists', null, 'select public.get_blocked_people()');
+
+console.log('\n--- Deleting an account ---');
+await asAdmin(`delete from auth.users where id = '${alex}'`);
+console.log('Deleting Alex\'s account:');
+const leftovers = await asAdmin(`
+  select (select count(*) from public.entries where user_id = '${alex}')::int entries,
+         (select count(*) from public.checkins where user_id = '${alex}')::int checkins,
+         (select count(*) from public.predictions where user_id = '${alex}')::int predictions,
+         (select count(*) from public.friendships where '${alex}' in (requester_id, addressee_id))::int friendships,
+         (select count(*) from public.blocks where '${alex}' in (blocker_id, blocked_id))::int blocks,
+         (select count(*) from public.profiles where id = '${alex}')::int profiles`);
+report(Object.values(leftovers[0]).every((n) => n === 0), '  (no entries, check-ins, predictions, friendships, blocks or profile left)', JSON.stringify(leftovers[0]));
+const keptReports = await asAdmin(`select count(*)::int n from public.reports where reporter_id is null`);
+report(keptReports[0].n === 1, '  (Alex\'s report stays for the team, without Alex\'s id)');
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed === 0 ? 0 : 1);

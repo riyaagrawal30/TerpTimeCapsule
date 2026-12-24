@@ -178,3 +178,10 @@ export type ReportInput = {
   /** Optional extra words from the person reporting. */
   details?: string;
 };
+
+/** Someone you blocked, as shown in settings. */
+export type BlockedPerson = {
+  userId: UserId;
+  displayName: string;
+  blockedAt: string;
+};

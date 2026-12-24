@@ -21,6 +21,7 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Protected guard={canSeeApp}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="settings" options={{ headerShown: true, title: 'Settings', headerBackTitle: 'Back' }} />
         </Stack.Protected>
         <Stack.Protected guard={!canSeeApp}>
           <Stack.Screen name="(auth)/sign-in" />
