@@ -33,7 +33,7 @@ EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 
 These are public values, safe to have in the app. `.env.local` is never committed. Never put a key starting with `sb_secret_` (or any `service_role` key) in this file or anywhere in the project. Restart `npx expo start` after creating or changing the file.
 
-Without this file the app still runs; it uses practice data, and only login won't work.
+Without this file the app opens straight to the tabs and uses practice data. With it, the app asks you to sign in first. **Wait until Theeksha says login works before creating this file**, or you'll be stuck on the sign-in screen. To go back to practice mode, delete the file and restart.
 
 ## Run the app on your iPhone
 

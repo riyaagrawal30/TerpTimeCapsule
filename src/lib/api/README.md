@@ -15,7 +15,7 @@ import type { CurrentCapsule } from '@/lib/types';
 
 ## Login (real)
 
-`sendLoginCode(email)`, `verifyLoginCode(email, code)`, `signOut()` and the `useSession()` hook talk to the real Supabase project. They need `.env.local` (see the main README). Without it, `useSession()` reports signed out, and the other functions throw an error that says login isn't set up.
+`sendLoginCode(email)`, `verifyLoginCode(email, code)`, `signOut()` and the `useSession()` hook talk to the real Supabase project. They need `.env.local` (see the main README). Without it, `useSession()` reports `notSetUp`, the app skips the sign-in screen and runs on practice data, and the other login functions throw an error that says login isn't set up.
 
 ## Practice data (for now)
 

@@ -71,7 +71,19 @@ export default function SignInScreen() {
     );
   }
 
-  // Already signed in. (Once the login gate is in place, signed-in people go straight to the app.)
+  // No-permission state: this phone has no login settings, so nobody can sign in from it.
+  if (session.status === 'notSetUp') {
+    return (
+      <ThemedView style={styles.center}>
+        <ThemedText type="subtitle">Login isn&apos;t set up</ThemedText>
+        <ThemedText themeColor="textSecondary" style={{ textAlign: 'center' }}>
+          This phone doesn&apos;t have the login settings yet. Ask Theeksha for the .env.local file.
+        </ThemedText>
+      </ThemedView>
+    );
+  }
+
+  // Already signed in. Normally the login gate sends signed-in people straight to the app.
   if (session.status === 'signedIn') {
     return (
       <ThemedView style={styles.center}>

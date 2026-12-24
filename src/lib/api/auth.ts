@@ -8,6 +8,8 @@ import { getSupabase, isSupabaseConfigured } from './supabase';
 
 export type SessionState =
   | { status: 'loading' }
+  /** This phone has no .env.local, so login is off and the app runs on practice data. */
+  | { status: 'notSetUp' }
   | { status: 'signedOut' }
   | { status: 'signedIn'; userId: string; email: string };
 
@@ -72,7 +74,7 @@ export async function signOut(): Promise<void> {
  */
 export function useSession(): SessionState {
   const [state, setState] = useState<SessionState>(() =>
-    isSupabaseConfigured() ? { status: 'loading' } : { status: 'signedOut' },
+    isSupabaseConfigured() ? { status: 'loading' } : { status: 'notSetUp' },
   );
 
   useEffect(() => {
