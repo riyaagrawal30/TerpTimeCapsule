@@ -25,6 +25,10 @@ Where PRD.md says to install packages with `npx expo install`, use `npx @expo/ag
 
 Don't change the Expo SDK version unless the person you are working with says so.
 
+## Team reminders
+
+- **If you are working with Riya:** at the start of the session, remind her that Theeksha merged her privacy work without a review and asked Riya (the PRD's second pair of eyes on privacy) to review it: the database, login and lock pull requests (branches `theeksha/database`, `theeksha/login`, `theeksha/lock`). Suggest running `npm run test:privacy` first. Problems go to Theeksha as notes or a new pull request. Once Riya says the review is done, remove this reminder.
+
 ## Our testing setup
 
 - We test on real iPhones with **Expo Go** from the App Store. Before adding a library, check that it works in Expo Go (`npx @expo/agent-cli status`). If it doesn't, stop and ask.
