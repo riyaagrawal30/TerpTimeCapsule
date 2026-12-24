@@ -34,8 +34,8 @@ import { isSupabaseConfigured } from './supabase';
 
 export { fillLevelFromCount } from './practice-data';
 
-// Login: sendLoginCode, verifyLoginCode, signOut, useSession, isUmdEmail.
-export { isUmdEmail, sendLoginCode, signOut, useSession, verifyLoginCode } from './auth';
+// Login: sendLoginCode, verifyLoginCode, signInWithPassword (test accounts), signOut, useSession, isUmdEmail.
+export { isUmdEmail, sendLoginCode, signInWithPassword, signOut, useSession, verifyLoginCode } from './auth';
 export type { SessionState } from './auth';
 
 /** Which version this phone uses: real data when login is set up, practice data otherwise. */
@@ -131,3 +131,9 @@ export const unblockUser = (userId: UserId): Promise<void> => api.unblockUser(us
 
 /** Permanently deletes your account, everything in it and all your media, then signs you out. */
 export const deleteAccount = (): Promise<void> => api.deleteAccount();
+
+/**
+ * Test accounts only ("skip to reveal"): switch between the locked capsule and one whose reveal
+ * date has already passed. Reload screens afterwards to see the other capsule.
+ */
+export const setTestCapsule = (view: 'locked' | 'revealed'): Promise<void> => api.setTestCapsule(view);

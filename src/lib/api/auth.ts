@@ -24,7 +24,7 @@ type AuthErrorLike = { message?: string; status?: number; code?: string; name?: 
  * Turns a Supabase error into a message that is safe and clear to show people.
  * `during` says which action failed, so a "send code" error never talks about a wrong code.
  */
-function friendlyError(error: AuthErrorLike, during: 'send' | 'verify' | 'signOut'): Error {
+function friendlyError(error: AuthErrorLike, during: 'send' | 'verify' | 'password' | 'signOut'): Error {
   const message = error.message ?? '';
   if (__DEV__) {
     // Only while developing: shows the real error in the terminal running Expo.
@@ -78,6 +78,25 @@ export async function verifyLoginCode(email: string, code: string): Promise<void
     type: 'email',
   });
   if (error) throw friendlyError(error, 'verify');
+}
+
+/**
+ * Test accounts only (Apple's reviewers and the team): sign in with an email and password.
+ * Only the team can create these accounts, in the Supabase dashboard. Normal students use a code.
+ */
+export async function signInWithPassword(email: string, password: string): Promise<void> {
+  if (!email.trim() || !password) throw new Error('Enter the test account email and password.');
+  const { error } = await getSupabase().auth.signInWithPassword({
+    email: email.trim().toLowerCase(),
+    password,
+  });
+  if (error) {
+    const friendly = friendlyError(error, 'password');
+    if (friendly.message.startsWith('Something went wrong') && (error.status === 400 || /invalid/i.test(error.message ?? ''))) {
+      throw new Error('That email or password is wrong.');
+    }
+    throw friendly;
+  }
 }
 
 /** Signs out on this phone. */

@@ -256,5 +256,46 @@ report(Object.values(leftovers[0]).every((n) => n === 0), '  (no entries, check-
 const keptReports = await asAdmin(`select count(*)::int n from public.reports where reporter_id is null`);
 report(keptReports[0].n === 1, '  (Alex\'s report stays for the team, without Alex\'s id)');
 
+console.log('\n--- Test accounts (step 8) ---');
+const [reviewer, big, small, empty] = (
+  await asAdmin(`insert into auth.users (email) values ('apple-review@example.com'), ('test.big@example.com'),
+                 ('test.small@example.com'), ('test.empty@example.com') returning id`)
+).map((r) => r.id);
+await works('Apple reviewer starts in the locked test capsule', reviewer, 'select public.get_current_capsule() r', [],
+  (r) => (r[0].r.semesterName === 'Test: locked capsule' && r[0].r.isRevealed === false && r[0].r.isTestAccount ? null : JSON.stringify(r[0].r)));
+await works('Its locked capsule is partly full, with entries still unreadable', reviewer, 'select public.get_recap($1) r', [reviewer],
+  (r) => (r[0].r.status === 'locked' ? null : 'not locked'));
+await works('Its fill level shows the 6 locked entries', reviewer, 'select public.get_my_fill_level() r', [],
+  (r) => (r[0].r === 2 ? null : `${r[0].r}`));
+await works('Reviewer switches to the revealed capsule', reviewer, `select public.set_test_capsule('revealed')`);
+await works('  and sees a revealed recap with 25 entries and predictions', reviewer, 'select public.get_recap($1) r', [reviewer],
+  (r) => (r[0].r.status === 'revealed' && r[0].r.entries.length === 25 && r[0].r.predictions.length === 3 ? null : JSON.stringify(r[0].r).slice(0, 120)));
+await works('Test accounts are friends with each other', reviewer, 'select public.get_friends() r', [],
+  (r) => (r[0].r.friends.length === 3 ? null : `${r[0].r.friends.length} friends`));
+await as(big, `select public.set_test_capsule('revealed')`);
+await as(small, `select public.set_test_capsule('revealed')`);
+await as(empty, `select public.set_test_capsule('revealed')`);
+await works('The 100-entry account has 100 entries', big, 'select public.get_recap($1) r', [big],
+  (r) => (r[0].r.entries.length === 100 ? null : `${r[0].r.entries.length}`));
+await works('The small account has 3 entries', small, 'select public.get_recap($1) r', [small],
+  (r) => (r[0].r.entries.length === 3 ? null : `${r[0].r.entries.length}`));
+await works('The empty account has 0 entries', empty, 'select public.get_recap($1) r', [empty],
+  (r) => (r[0].r.entries.length === 0 ? null : `${r[0].r.entries.length}`));
+await works('A friend sees only shared entries, never bad day notes', reviewer, 'select public.get_recap($1) r', [big],
+  (r) => {
+    const e = r[0].r.entries;
+    if (e.length === 0 || e.length >= 100) return `${e.length} entries`;
+    return e.every((x) => x.shared && !x.isBadDay) ? null : 'saw unshared or bad day entries';
+  });
+await works('Comparisons work between test accounts', reviewer, 'select public.compare_with($1) r', [big],
+  (r) => (r[0].r.some((row) => row.stat === 'classes_skipped') ? null : JSON.stringify(r[0].r).slice(0, 120)));
+await refused('A real account cannot switch capsules', blake, `select public.set_test_capsule('revealed')`);
+await works('A real account never lands in a test semester', blake, 'select public.get_current_capsule() r', [],
+  (r) => (r[0].r.semesterName === 'Spring 2027' && r[0].r.isTestAccount === false ? null : r[0].r.semesterName));
+await refused('Test accounts cannot see real people\'s recaps', reviewer, 'select public.get_recap($1)', [blake]);
+await works('Switching back to locked locks it again', reviewer, `select public.set_test_capsule('locked')`);
+await works('  (recap is locked)', reviewer, 'select public.get_recap($1) r', [reviewer],
+  (r) => (r[0].r.status === 'locked' ? null : 'not locked'));
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed === 0 ? 0 : 1);
