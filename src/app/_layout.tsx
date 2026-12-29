@@ -14,7 +14,12 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   const session = useSession();
-  const canSeeApp = session.status === 'signedIn' || session.status === 'notSetUp';
+  // While we're still checking for a saved login, keep the app's screens allowed. Otherwise a
+  // page refresh or a link on the web (for example /settings) would be thrown back to Home.
+  // Data requests wait for that check, and someone who turns out to be signed out is sent to
+  // sign-in right after.
+  const canSeeApp =
+    session.status === 'loading' || session.status === 'signedIn' || session.status === 'notSetUp';
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
