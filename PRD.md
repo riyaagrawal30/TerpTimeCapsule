@@ -1,15 +1,18 @@
-# UMD semester capsule app PRD
+# CapShell PRD
 
-Updated Dec 22, 2026. Team: Theeksha, Mihika, Riya, Lily
+Updated Dec 28, 2026. Team: Theeksha, Mihika, Riya, Lily
 
 ## Summary
 
-An iPhone app where UMD students save small moments all semester in a private capsule that stays locked until finals end. On reveal day it opens as a recap, and friends can watch each other’s.
+CapShell is an iPhone app where UMD students save small moments all semester in a private capsule that stays locked until finals end. On reveal day it opens as a recap, and friends can watch each other’s.
 
 The idea grew out of Terp Time Capsule, our Hacktoberfest project. This version drops Solana and the wait until graduation.
 
 **Decided**
 
+- The name is CapShell: capsule + shell
+- Build over winter break, run a small free pilot in spring, polish in summer, launch in fall 2027
+- No Apple account or other paid services until summer
 - UMD only at first; other schools only if it succeeds
 - iPhone first
 - Each person has their own capsule, not one shared group capsule
@@ -163,27 +166,27 @@ People will trust us with personal photos and voice notes, so these are requirem
 
 ## Tech and costs
 
-The first semester should cost about $200 in total, before any AI coding subscription. The setup is proposed: Expo for the app and Supabase for logins, data and media. Expo uses React, and the same code can become the Android version later.
+The spring pilot costs nothing, and going through the first fall semester should cost about $250, before any AI coding subscription. The setup is Expo for the app and Supabase for logins, data and media. The same Expo code makes the iPhone app, the pilot web app and a later Android version.
 
-| Item | Cost | First semester |
-| --- | --- | --- |
-| [Apple developer account](https://developer.apple.com/programs/) | $99 a year | $99 |
-| [Expo](https://expo.dev/pricing) free plan | $0, with 15 iPhone builds a month | $0 |
-| [Supabase](https://supabase.com/pricing) | Free while building, then $25 a month | $100 (February–May) |
-| Push notifications | $0 | $0 |
-| **Total** |  | **$199** |
+| Item | Cost | When to pay | Through December 2027 |
+| --- | --- | --- | --- |
+| [Expo](https://expo.dev/pricing) free plan, including web hosting | $0 | Never, on the free plan | $0 |
+| capshell.app | Free first year with the GitHub student pack, then $26.99 | December 2027 | $27 |
+| [Apple developer account](https://developer.apple.com/programs/) | $99 a year | June | $99 |
+| [Supabase](https://supabase.com/pricing) | Free during the pilot, then $25 a month | August | $125 (August–December) |
+| **Total** |  |  | **$251** |
 
-Android later adds a one-time $25 Google Play fee. A website domain, usually $10–20 a year, is also needed so login codes can be emailed to students.
+Android later adds a one-time $25 Google Play fee. The domain is needed so login codes can be emailed to students.
 
-**Storage is the cost to watch.** At about 15 MB per person each week, 100 users would reach roughly 22 GB by May. Supabase’s free plan includes 1 GB of files and the paid plan 100 GB, so compress videos before upload.
+**Storage is the cost to watch.** At about 15 MB per person each week, 100 users would reach roughly 22 GB in a semester. Supabase’s free plan includes 1 GB of files and the paid plan 100 GB, so compress videos before upload. With video off, the pilot should fit in the free 1 GB. Free projects pause after a week without activity.
 
-The beta goes out through TestFlight, Apple’s testing app, which allows up to 10,000 outside testers through a public link.
+From summer, betas go out through TestFlight, Apple’s testing app, which allows up to 10,000 outside testers through a public link.
 
-## Winter break plan
+## Timeline and plan
 
-All building happens over winter break. A rough version comes first, every feature is in by January 3, and the rest of the break goes to testing with real people. After January 10, only bug fixes go in.
+The app is built over winter break and launches at the start of fall 2027, when students are most likely to try something new. In between, 10–20 friends test it for free as a web app, so the launch is based on how people really use it.
 
-UMD classes end May 11 and finals run May 13–20 ([semester calendar](https://academiccatalog.umd.edu/about-university/academic-calendar/semester-calendar/)). Reveal day is proposed for May 21, right after the last exam day.
+Exact fall dates will follow UMD’s 2027–28 calendar. The first big reveal comes right after December finals.
 
 ### Who does what
 
@@ -200,10 +203,10 @@ Theeksha goes first, because everyone else builds on the shared project. Riya is
 
 ### December 22–27: setup and rough version
 
-- [ ] Everyone: pick the name and the vibe
-- [ ] Everyone: decide whose name the Apple account goes under; that person enrolls as an individual right away
+- [ ] Everyone: pick the vibe
 - [ ] Everyone: talk to 2–3 students each
-- [ ] Theeksha: set up the shared project, database and practice data by December 24
+- [ ] Theeksha: claim capshell.app through the GitHub student pack
+- [ ] Theeksha: set up the shared project, database and practice data
 - [ ] Theeksha: get UMD login and the lock working
 - [ ] Mihika: save a photo, video, voice note and text entry
 - [ ] Riya: build the friends screen with practice data and write the first five weekly prompts
@@ -223,7 +226,6 @@ Theeksha goes first, because everyone else builds on the shared project. Riya is
 
 ### January 4–10: fix bugs and test privacy
 
-- [ ] Apple account holder: send the first beta to Apple on January 4, with a working test login
 - [ ] Theeksha: write the privacy policy; Riya reviews it
 - [ ] Everyone: try to open another person’s locked entries; Theeksha fixes every way in
 - [ ] Everyone: test on a slow connection, with notifications off and with permissions denied
@@ -231,24 +233,52 @@ Theeksha goes first, because everyone else builds on the shared project. Riya is
 
 **Checkpoint, January 10:** if uploads, the lock or invites still break, skip song of the week, then cut the share card and the filling capsule, in that order. Never cut privacy testing.
 
-### January 11–26: pilot with friends
+### January 11–26: get the free pilot ready
 
-- [ ] Invite 10–20 friends to run one-week capsules with a real reveal
-- [ ] Ask each one what confused them and whether they would keep using it
-- [ ] Fix the problems that come up most
-- [ ] Line up dorm floors, clubs and Hack4Impact for launch
-- [ ] Upload the launch version by January 24
+- [ ] Theeksha: publish the web version and connect capshell.app to a free email service for login codes
+- [ ] Mihika: check photos, voice notes and text in Safari on an iPhone; turn video off for the pilot
+- [ ] Riya: hide contacts and phone notifications on the web; add a Copy invite button
+- [ ] Lily: check every screen in Safari, including the recap
+- [ ] Everyone: invite 10–20 friends
+- [ ] Everyone: write down what is done, what is broken and how to run the app
 
-**Done when:** most pilot users add something without being chased, and no privacy bugs are open.
+**Done when:** a friend can join from a link on their iPhone, add a memory and get their login code, and no privacy bugs are open.
 
-### After January 27: keep it running
+### February–April: small free pilot
 
+Friends use CapShell in their phone’s browser, so nobody needs the App Store and the team pays nothing. Each capsule lasts one month, which gives three reveals to learn from.
+
+- [ ] Text the weekly drop to a group chat, because the web version can’t schedule reminders
+- [ ] Rotate one person each week to check for bugs and look at activity
+- [ ] Fix only bugs; save new ideas for summer
+- [ ] After each reveal, ask what people liked, skipped and found confusing
+- [ ] Take a break during finals in May
+
+**What the pilot can’t test:** the contact picker, phone notifications and video. Test those on the team’s own phones with Expo Go, and again in summer.
+
+**Done when:** at least half of the pilot group still adds something in week 6, and most open their recap.
+
+### June–August: polish and market
+
+- [ ] Choose who holds the Apple account and enroll in early June, since approval can take weeks
+- [ ] Update Expo and test on the newest iPhone software
+- [ ] Fix the biggest problems from the pilot
+- [ ] Turn video, contacts and notifications back on, then test through TestFlight
+- [ ] Submit to the App Store by late July
+- [ ] Move Supabase to the paid plan before launch
+- [ ] Start an Instagram account and post the build and pilot stories
+- [ ] Plan launch week around move-in, dorm floors, clubs and first-year students
+
+### Fall 2027: launch and reveal
+
+- [ ] Launch in the first week of classes
 - [ ] One person on call for bugs each week
 - [ ] Check sign-ups and weekly activity against the success measures
-- [ ] Upload a new TestFlight build by mid-April, because each build expires after 90 days
+- [ ] Renew capshell.app before it expires in late December, or login emails could stop
 - [ ] Rehearse the reveal on test accounts before finals
+- [ ] Reveal day, right after December finals
 
-### Apple steps
+### Apple steps (summer)
 
 | Step | Usual wait | Plan for |
 | --- | --- | --- |
@@ -267,7 +297,8 @@ While waiting, the team can keep building and testing most of the app on its own
 | Video fills storage | 15-second cap and compression |
 | Private media leaks or a friend misuses it | Test sharing rules before launch; report and block tools |
 | Version 1 is too big for the team | Follow the keep-it-simple rules; add no new features after this week |
-| Apple approval or review runs late | Enroll now, submit a rough beta January 4, and test as internal testers meanwhile |
+| Apple approval or review runs late | Enroll in early June, submit by late July, and test as internal testers meanwhile |
+| The project stalls during spring | Keep the pilot going, check in weekly, and write handoff notes before classes start |
 
 ## Build guide for AI
 
@@ -312,7 +343,7 @@ Read PRD.md fully. I am Lily and I own Recap and design. I am a beginner. Follow
 7. Never put a secret or service-role key in the app or on GitHub. The app uses only the public Supabase key.
 8. Never weaken a privacy rule to fix an error. Stop and explain the problem.
 9. Every screen needs loading, empty, error and no-permission states.
-10. Ask before deleting files, changing the database structure or adding a paid service. Treat anything marked Proposed as the plan unless the team has changed it.
+10. Ask before deleting files, changing the database structure or adding a paid service. Treat anything marked Proposed as the plan unless the team has changed it. Keep the web version working for the pilot: if a feature can’t run in a browser, hide it there instead of letting it crash.
 
 ### Shared setup
 
@@ -320,9 +351,9 @@ Read PRD.md fully. I am Lily and I own Recap and design. I am a beginner. Follow
 | --- | --- |
 | App | Expo with React Native, TypeScript and Expo Router |
 | Backend | Supabase: login, database, private file storage, Edge Functions |
-| Testing | Expo Go on real iPhones while possible, then a development build or TestFlight |
+| Testing | Expo Go on the team’s iPhones while building, a web link for the spring pilot, TestFlight from summer |
 | Code sharing | One private GitHub repository |
-| App name | Use “Capsule” as a placeholder, stored in one config file |
+| App name | CapShell, stored in one config file |
 | Time zone | America/New_York for weeks and the reveal |
 
 **Working together**
@@ -334,14 +365,14 @@ Read PRD.md fully. I am Lily and I own Recap and design. I am a beginner. Follow
 
 ### Who owns which files
 
-App code lives in the `src/` folder. `supabase/` stays in the main project folder.
+In the project, `app`, `components`, `features` and `lib` sit inside the `src/` folder. `supabase/` stays in the main folder.
 
 | Files | Owner |
 | --- | --- |
 | `supabase/`, `src/lib/api/`, `src/lib/types.ts`, `src/lib/config.ts`, `src/app/_layout.tsx`, `src/app/(auth)/`, `src/app/settings.tsx` | Theeksha |
 | `src/app/(tabs)/add.tsx`, `src/app/predictions.tsx`, `src/features/capture/` | Mihika |
 | `src/app/(tabs)/friends.tsx`, `src/app/checkin.tsx`, `src/features/friends/`, `src/features/reminders/` | Riya |
-| `src/app/(tabs)/index.tsx`, `src/app/(tabs)/_layout.tsx`, `src/components/app-tabs.tsx`, `src/app/reveal/`, `src/components/ui/`, `src/features/recap/` | Lily |
+| `src/app/(tabs)/index.tsx`, `src/app/(tabs)/_layout.tsx`, `src/components/app-tabs.tsx`, `src/components/app-tabs.web.tsx`, `src/app/reveal/`, `src/components/ui/`, `src/features/recap/` | Lily |
 
 Riya builds the countdown and weekly drop card in `src/features/reminders/`. Lily places them on Home.
 
@@ -350,7 +381,8 @@ Riya builds the countdown and weekly drop card in `src/features/reminders/`. Lil
 - `src/app/_layout.tsx` holds the login gate. It shows the sign-in screen until someone logs in, but only on phones with the login settings in `.env.local`. Without them, the app opens straight to the tabs with practice data.
 - The Expo template's Home and Explore screens are already in `src/app/(tabs)/` (unchanged). Lily builds Home in `src/app/(tabs)/index.tsx`, which already exists, so edit it instead of creating it. Explore is template filler; Lily can remove it when Home is ready.
 - Settings is at `src/app/settings.tsx` (route `/settings`). For now the template Explore tab has a temporary "Settings" link. Lily: add a settings button on Home (for example `<Link href="/settings">`), then the Explore tab can go.
-- The tab bar's tabs are listed in `src/components/app-tabs.tsx` (proposed owner: Lily). Mihika and Riya ask Lily to add triggers for `add` and `friends` when their screens exist, because a tab only shows once it is listed there.
+- The tab bar's tabs are listed in `src/components/app-tabs.tsx` for phones and `src/components/app-tabs.web.tsx` for the web. Mihika and Riya ask Lily to add their `add` and `friends` tabs to both files when their screens exist, because a tab only shows once it is listed there.
+- Test accounts sign in with a password (see `README.md`). They can switch between a locked and a revealed capsule in Settings.
 
 ### Data the app stores
 
@@ -368,7 +400,7 @@ Riya builds the countdown and weekly drop card in `src/features/reminders/`. Lil
 | `stat_shares` | user_id, semester_id, stat, shared (starts false, except memories by place) |
 | `blocks`, `reports` | who, about whom, reason, created_at |
 
-A pilot capsule is just a semester that lasts one week. The reveal always depends on `reveal_at`, so no special code can skip the lock.
+A pilot capsule is just a semester that lasts one month. The reveal always depends on `reveal_at`, so no special code can skip the lock.
 
 ### Shared functions
 
@@ -475,6 +507,14 @@ Fill level counts entries: 0, 1–4, 5–9, 10–19, 20–34, then 35 or more.
 
 **Tone:** playful, never judging. Do not rank friends or praise skipping class or drinking.
 
+**Logo and name rules**
+
+- Always write CapShell as one word, with both halves the same size and color.
+- No red and yellow seashell, because it would look like Shell, the gas company.
+- No UMD logos, no “Terp” or “Testudo,” and no turtle that looks like Testudo.
+- Good directions: a turtle shell, egg or capsule shape in green, blue, purple or cream.
+- No CapShell bags or travel cases, because someone else has applied for that trademark.
+
 **Done when:** the revealed test account plays from start to finish, and recaps with 0, 3 and 100 entries all look right.
 
 ### Reach goal
@@ -485,10 +525,10 @@ Song of the week starts only after the January 10 checkpoint passes and the team
 
 ## Open questions
 
-- [ ] What is the app called? Pick a name that could work beyond UMD, and check UMD’s trademark rules before using Testudo or its logos.
+- [ ] Which 10–20 friends join the spring pilot?
 - [ ] What is the vibe: cozy scrapbook, funny and chaotic, or clean and nostalgic?
 - [ ] Can people look back at their own entries before reveal day? Proposed answer: no.
 - [ ] Should any check-in stats be shared with friends by default? Proposed answer: no.
 - [ ] Does each person approve every item friends see, or share the whole recap at once?
 - [ ] What happens to a capsule after the reveal, and how long do we store it?
-- [ ] Whose name goes on the Apple account?
+- [ ] Whose name goes on the Apple account? Decide by June.
