@@ -4,7 +4,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Modal,
   Pressable,
   ScrollView,
@@ -26,6 +25,7 @@ import {
   unblockUser,
   useSession,
 } from '@/lib/api';
+import { confirmAction, showMessage } from '@/lib/confirm';
 import { PRIVACY_POLICY, PRIVACY_POLICY_UPDATED } from '@/lib/privacy-policy';
 import type { BlockedPerson, CurrentCapsule } from '@/lib/types';
 
@@ -74,7 +74,7 @@ export default function SettingsScreen() {
     run('test-capsule', async () => {
       await setTestCapsule(view);
       setCapsule(await getCurrentCapsule());
-      Alert.alert(
+      showMessage(
         view === 'revealed' ? 'Showing the revealed capsule' : 'Showing the locked capsule',
         'Other screens show it the next time they load. If one still shows the old capsule, close the app and open it again.',
       );
@@ -103,33 +103,29 @@ export default function SettingsScreen() {
     }
   }
 
-  function confirmUnblock(person: BlockedPerson) {
-    Alert.alert(`Unblock ${person.displayName}?`, 'They could send you a friend request again.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Unblock',
-        onPress: () =>
-          run(`unblock-${person.userId}`, async () => {
-            await unblockUser(person.userId);
-            await loadBlocked();
-          }),
-      },
-    ]);
+  async function confirmUnblock(person: BlockedPerson) {
+    const ok = await confirmAction({
+      title: `Unblock ${person.displayName}?`,
+      message: 'They could send you a friend request again.',
+      confirmLabel: 'Unblock',
+    });
+    if (!ok) return;
+    run(`unblock-${person.userId}`, async () => {
+      await unblockUser(person.userId);
+      await loadBlocked();
+    });
   }
 
-  function confirmDeleteAccount() {
-    Alert.alert(
-      'Delete your account?',
-      'This permanently deletes your capsule, every entry, and all your photos, videos and voice notes. It cannot be undone.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete everything',
-          style: 'destructive',
-          onPress: () => run('delete', deleteAccount),
-        },
-      ],
-    );
+  async function confirmDeleteAccount() {
+    const ok = await confirmAction({
+      title: 'Delete your account?',
+      message:
+        'This permanently deletes your capsule, every entry, and all your photos, videos and voice notes. It cannot be undone.',
+      confirmLabel: 'Delete everything',
+      destructive: true,
+    });
+    if (!ok) return;
+    run('delete', deleteAccount);
   }
 
   if (session.status === 'loading') {

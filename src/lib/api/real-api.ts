@@ -2,7 +2,6 @@
 // Each one calls a server function from supabase/migrations/..._lock_and_sharing.sql, where all
 // the privacy rules are enforced. index.ts uses these on phones with login settings (.env.local).
 
-import { File } from 'expo-file-system';
 
 import type {
   BlockedPerson,
@@ -21,6 +20,7 @@ import type {
   StatKey,
   UserId,
 } from '@/lib/types';
+import { readMedia } from './media-bytes';
 import { getSupabase } from './supabase';
 
 const MEDIA_BUCKET = 'media';
@@ -81,7 +81,13 @@ const MIME_BY_EXTENSION: Record<string, string> = {
 };
 const DEFAULT_MIME: Record<string, string> = { photo: 'image/jpeg', video: 'video/mp4', voice: 'audio/mp4' };
 
-function fileInfo(uri: string, type: string): { extension: string; mimeType: string } {
+function fileInfo(uri: string, type: string, detectedMime: string | null): { extension: string; mimeType: string } {
+  // In the browser the file has no name, but the browser says what type it is.
+  const detected = detectedMime?.split(';')[0].trim().toLowerCase();
+  if (detected && /^(image|video|audio)\/[a-z0-9.+-]+$/.test(detected)) {
+    const known = Object.keys(MIME_BY_EXTENSION).find((ext) => MIME_BY_EXTENSION[ext] === detected);
+    return { extension: known ?? detected.split('/')[1].replace(/[^a-z0-9]/g, ''), mimeType: detected };
+  }
   const extension = (uri.split('?')[0].split('.').pop() ?? '').toLowerCase();
   const mimeType = MIME_BY_EXTENSION[extension] ?? DEFAULT_MIME[type] ?? 'application/octet-stream';
   return { extension: MIME_BY_EXTENSION[extension] ? extension : 'bin', mimeType };
@@ -98,15 +104,16 @@ export async function addEntry(entry: NewEntry): Promise<string> {
     if (text.length > 500) throw new Error('Text entries can be up to 500 characters.');
   } else {
     if (!entry.mediaUri) throw new Error('Nothing was recorded. Try again.');
-    const { extension, mimeType } = fileInfo(entry.mediaUri, entry.type);
-    const name = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${extension}`;
-    mediaPath = `${await myUserId()}/${name}`;
-    let bytes: Uint8Array;
+    let media: Awaited<ReturnType<typeof readMedia>>;
     try {
-      bytes = await new File(entry.mediaUri).bytes();
+      media = await readMedia(entry.mediaUri);
     } catch {
       throw new Error("Couldn't read that file. Try again.");
     }
+    const { bytes } = media;
+    const { extension, mimeType } = fileInfo(entry.mediaUri, entry.type, media.mimeType);
+    const name = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${extension}`;
+    mediaPath = `${await myUserId()}/${name}`;
     const { error } = await supabase.storage
       .from(MEDIA_BUCKET)
       .upload(mediaPath, bytes, { contentType: mimeType, upsert: false });

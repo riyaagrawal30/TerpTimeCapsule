@@ -6,10 +6,10 @@
 //   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...
 // Only the public (publishable) key ever goes in the app. Never the secret or service-role key.
 
-import 'expo-sqlite/localStorage/install';
-
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
+
+import { authStorage } from './auth-storage';
 
 let client: SupabaseClient | null = null;
 
@@ -33,8 +33,8 @@ export function getSupabase(): SupabaseClient {
 
   client = createClient(url, key, {
     auth: {
-      // Keeps people signed in between app launches (stored on the phone with expo-sqlite).
-      storage: localStorage,
+      // Keeps people signed in between launches (on phones with expo-sqlite, on the web in the browser).
+      storage: authStorage,
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,

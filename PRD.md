@@ -369,7 +369,7 @@ In the project, `app`, `components`, `features` and `lib` sit inside the `src/` 
 
 | Files | Owner |
 | --- | --- |
-| `supabase/`, `src/lib/api/`, `src/lib/types.ts`, `src/lib/config.ts`, `src/app/_layout.tsx`, `src/app/(auth)/`, `src/app/settings.tsx` | Theeksha |
+| `supabase/`, `src/lib/api/`, `src/lib/types.ts`, `src/lib/config.ts`, `src/lib/confirm.ts`, `src/app/_layout.tsx`, `src/app/(auth)/`, `src/app/settings.tsx` | Theeksha |
 | `src/app/(tabs)/add.tsx`, `src/app/predictions.tsx`, `src/features/capture/` | Mihika |
 | `src/app/(tabs)/friends.tsx`, `src/app/checkin.tsx`, `src/features/friends/`, `src/features/reminders/` | Riya |
 | `src/app/(tabs)/index.tsx`, `src/app/(tabs)/_layout.tsx`, `src/components/app-tabs.tsx`, `src/components/app-tabs.web.tsx`, `src/app/reveal/`, `src/components/ui/`, `src/features/recap/` | Lily |
@@ -382,6 +382,7 @@ Riya builds the countdown and weekly drop card in `src/features/reminders/`. Lil
 - The Expo template's Home and Explore screens are already in `src/app/(tabs)/` (unchanged). Lily builds Home in `src/app/(tabs)/index.tsx`, which already exists, so edit it instead of creating it. Explore is template filler; Lily can remove it when Home is ready.
 - Settings is at `src/app/settings.tsx` (route `/settings`). For now the template Explore tab has a temporary "Settings" link. Lily: add a settings button on Home (for example `<Link href="/settings">`), then the Explore tab can go.
 - The tab bar's tabs are listed in `src/components/app-tabs.tsx` for phones and `src/components/app-tabs.web.tsx` for the web. Mihika and Riya ask Lily to add their `add` and `friends` tabs to both files when their screens exist, because a tab only shows once it is listed there.
+- For "Are you sure?" questions and short messages, use `confirmAction` and `showMessage` from `@/lib/confirm` instead of `Alert.alert`. Alert does nothing in a browser, so it would break the web pilot.
 - Test accounts sign in with a password (see `README.md`). They can switch between a locked and a revealed capsule in Settings.
 
 ### Data the app stores
