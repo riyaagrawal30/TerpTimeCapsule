@@ -57,3 +57,10 @@ Runs every migration on a throwaway database in memory (nothing touches the real
 - When a test account is created, `private.seed_test_account` fills it with fake data (sized by its email) in two test semesters, "Test: locked capsule" and "Test: revealed capsule", and makes it friends with the other test accounts.
 - "Skip to reveal" (`set_test_capsule`) only switches which test semester a test account sees. The lock itself is never skipped: the revealed semester's reveal date has really passed. Real accounts can't call it and never see test semesters.
 - To reset a test account: delete the user in the dashboard (its data goes with it), then create it again.
+
+## Login emails (step 5)
+
+- Login codes are sent by Resend from `login@mail.capshell.app` (name "CapShell"), through Supabase's custom SMTP (host `smtp.resend.com`, port 465, user `resend`). The password is a Resend sending-only API key: it lives only in Supabase and in Theeksha's ignored `.env.resend.local`, never in the repo.
+- The DNS records for `mail.capshell.app` (DKIM, SPF, DMARC) are at name.com.
+- Both the "Magic link" and "Confirm sign up" emails use `supabase/templates/login-code.html`, which shows the 6-digit code (`{{ .Token }}`). Codes are 6 digits, last 1 hour, and one can be requested per minute; up to 30 login emails an hour. Resend's free plan allows 100 emails a day.
+- These settings were pushed with an email-only config (`supabase config push --workdir <folder>`), so the main `config.jsonc` (local development values) was never pushed to the live project. Don't run `supabase config push` from the main folder: it would turn off email confirmation and change other live settings.
