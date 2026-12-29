@@ -4,7 +4,7 @@
 
 import { APP_NAME } from '@/lib/config';
 
-export const PRIVACY_POLICY_UPDATED = 'December 23, 2026 (draft)';
+export const PRIVACY_POLICY_UPDATED = 'December 28, 2026 (draft)';
 
 export const PRIVACY_POLICY: { heading: string; body: string }[] = [
   {
@@ -66,6 +66,6 @@ export const PRIVACY_POLICY: { heading: string; body: string }[] = [
   {
     heading: 'Changes and questions',
     body:
-      'If this policy changes, we will tell you in the app. Questions? Contact the team: [team email, to be added].',
+      'If this policy changes, we will tell you in the app. Questions? Email us at capshell.team@gmail.com.',
   },
 ];
